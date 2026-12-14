@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notation · Taqasim Tutorials</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%238a3b12'/%3E%3Crect x='16' y='10' width='32' height='44' rx='3' fill='%23fffdf8'/%3E%3Cpath d='M22 22h20M22 30h20M22 38h14' stroke='%238a3b12' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/web/pdf_viewer.css">
+<style>
+  :root { --ink:#2b2118; --muted:#7a6a58; --paper:#f6f1e7; --line:#e2d7c3; --accent:#8a3b12; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#d9d0c0; font-family:'Alegreya', Georgia, serif; color:var(--ink); }
+  .bar { position:fixed; top:0; left:0; right:0; height:50px; z-index:10; display:flex; align-items:center; gap:10px; padding:0 14px;
+         background:var(--paper); border-bottom:1px solid var(--line); }
+  .bar a.back { color:var(--accent); text-decoration:none; font-weight:600; white-space:nowrap; }
+  .bar .name { flex:1; text-align:center; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar button, .bar a.dl { border:1px solid var(--accent); background:#fff; color:var(--accent); border-radius:6px; min-width:34px; height:32px;
+         font:600 1rem Georgia, serif; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; padding:0 8px; }
+  #viewerContainer { position:absolute; top:50px; left:0; right:0; bottom:0; overflow:auto; }
+  .pdfViewer .page { box-shadow:0 2px 10px rgba(0,0,0,.25); border:none; margin:14px auto; }
+  #msg { position:absolute; top:90px; left:0; right:0; text-align:center; color:var(--muted); }
+  @media (max-width:600px) { .bar .zoom { display:none; } .bar .back span { display:none; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="./">← <span>All tutorials</span></a>
+  <div class="name" id="name"></div>
+  <button class="zoom" id="out" title="Zoom out">−</button>
+  <button class="zoom" id="in" title="Zoom in">+</button>
+  <a class="dl" id="dl" title="Download PDF" download>⤓</a>
+</div>
+<div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div>
+<p id="msg">Loading…</p>
+
+<script type="module">
+  const params = new URLSearchParams(location.search);
+  const file = params.get('file') || '';
+  const msg = document.getElementById('msg');
+  // Only allow PDFs from this project's pdf/ folder.
+  if (!/^pdf\/[\w-]+\.pdf$/.test(file)) { msg.textContent = 'No PDF chosen.'; throw new Error('bad file'); }
+
+  const name = file.slice(4, -4).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  document.getElementById('name').textContent = name;
+  document.title = name + ' · Taqasim Tutorials';
+  const dl = document.getElementById('dl'); dl.href = file;
+
+  const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38';
+  const pdfjsLib = await import(CDN + '/build/pdf.min.mjs');
+  globalThis.pdfjsLib = pdfjsLib;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + '/build/pdf.worker.min.mjs';
+  const { PDFViewer, PDFLinkService, EventBus, LinkTarget } = await import(CDN + '/web/pdf_viewer.mjs');
+
+  const container = document.getElementById('viewerContainer');
+  const eventBus = new EventBus();
+  // Every web link inside the PDF opens in a new tab.
+  const linkService = new PDFLinkService({ eventBus, externalLinkTarget: LinkTarget.BLANK, externalLinkRel: 'noopener noreferrer' });
+  const viewer = new PDFViewer({ container, eventBus, linkService });
+  linkService.setViewer(viewer);
+
+  eventBus.on('pagesinit', () => { viewer.currentScaleValue = 'page-width'; msg.remove(); });
+  addEventListener('resize', () => { if (viewer.pagesCount) viewer.currentScaleValue = 'page-width'; });
+  document.getElementById('in').onclick = () => viewer.currentScale *= 1.2;
+  document.getElementById('out').onclick = () => viewer.currentScale /= 1.2;
+
+  try {
+    const doc = await pdfjsLib.getDocument(file).promise;
+    viewer.setDocument(doc);
+    linkService.setDocument(doc);
+  } catch (e) { msg.textContent = 'Could not load this PDF.'; console.error(e); }
+</script>
+</body>
+</html>
