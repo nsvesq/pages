@@ -71,10 +71,17 @@
   const viewer = new PDFViewer({ container, eventBus, linkService });
   linkService.setViewer(viewer);
 
-  eventBus.on('pagesinit', () => { viewer.currentScaleValue = 'page-width'; msg.remove(); });
-  addEventListener('resize', () => { if (viewer.pagesCount) viewer.currentScaleValue = 'page-width'; });
-  document.getElementById('in').onclick = () => viewer.currentScale *= 1.2;
-  document.getElementById('out').onclick = () => viewer.currentScale /= 1.2;
+  // Open at the PDF's actual size (100%); shrink to fit only on screens narrower than the page.
+  // Never stretch past 100%: the notation is made of images and goes soft when enlarged.
+  let userZoomed = false;
+  const fit = () => {
+    viewer.currentScaleValue = 'page-width';
+    if (viewer.currentScale > 1) viewer.currentScaleValue = 'page-actual';
+  };
+  eventBus.on('pagesinit', () => { fit(); msg.remove(); });
+  addEventListener('resize', () => { if (viewer.pagesCount && !userZoomed) fit(); });
+  document.getElementById('in').onclick = () => { userZoomed = true; viewer.currentScale *= 1.2; };
+  document.getElementById('out').onclick = () => { userZoomed = true; viewer.currentScale /= 1.2; };
 
   try {
     const doc = await pdfjsLib.getDocument(file).promise;
