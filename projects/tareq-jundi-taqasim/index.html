@@ -19,6 +19,14 @@
   h1 { font-size:2.4rem; margin:.2em 0 .1em; letter-spacing:.01em; }
   .sub { color:var(--muted); font-style:italic; margin:0; }
   main { max-width:880px; margin:0 auto; padding:28px 20px 60px; }
+  .banner { display:block; height:clamp(90px, 16vw, 190px); background:#1a120c center/cover no-repeat; }
+  .artist { display:flex; align-items:center; gap:16px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin-bottom:18px; text-decoration:none; color:inherit; }
+  .artist img { width:88px; height:88px; border-radius:50%; object-fit:cover; flex:none; border:3px solid var(--accent); }
+  .artist strong { display:block; font-size:1.25rem; }
+  .artist .ar2 { font-family:'Amiri', serif; color:var(--accent); margin-left:6px; font-size:1.15rem; }
+  .artist .role { color:var(--muted); font-style:italic; display:block; }
+  .artist .go { color:var(--accent); font-weight:600; display:block; margin-top:2px; }
+  .artist:hover .go { text-decoration:underline; }
   .intro { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 22px; margin-bottom:28px; }
   .intro p { margin:.3em 0; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px; }
@@ -42,12 +50,17 @@
 </style>
 </head>
 <body>
+<a class="banner" href="https://www.youtube.com/@tareqjundi" target="_blank" rel="noopener" aria-label="Tareq Jundi on YouTube" style="background-image:url('https://yt3.googleusercontent.com/js6Dm01GhuR4kd60Rhh7XD2j-o94pkoLJCF0z-AmfXHXlrnCAwIj5g8vL1RKjCaw6rL7BZYeedk=w2120-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj')"></a>
 <header>
   <p class="ar">تقاسيم — طارق الجندي</p>
   <h1>Taqasim Tutorials</h1>
   <p class="sub">Notation study pack · Tareq Jundi’s tutorial series</p>
 </header>
 <main>
+  <a class="artist" href="https://www.youtube.com/@tareqjundi" target="_blank" rel="noopener">
+    <img src="https://yt3.googleusercontent.com/uyj3WsHGzbVMRlZsW5jgXvXKkvsHzo-hwba4Yav0v9fFWgt2wB1KD2Hkx7Pm8ZEq8usWDJObOQ=s176-c-k-c0x00ffffff-no-rj" alt="Tareq Jundi with his oud" width="88" height="88">
+    <span><strong>Tareq Jundi<span class="ar2">طارق الجندي</span></strong><span class="role">Composer and oud player · Amman, Jordan</span><span class="go">Visit his YouTube channel →</span></span>
+  </a>
   <section class="intro">
     <p>Nine taqsim tutorials by oud player <strong>Tareq Jundi</strong>, one per maqam. Each PDF has the full notation from the video on A4, with an English translation of the Arabic intro card that explains the stages: introduction (istihlal), middle section, answer of the maqam (jawab) and closing cadence (qafla).</p>
     <p>Compiled by Nick for lessons with Maxeem.</p>
