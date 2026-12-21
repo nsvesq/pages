@@ -25,7 +25,8 @@ It is a static site: plain HTML, CSS and JavaScript with no build step and no de
 | `manifest.json` | Web app manifest (name, icons, shortcuts). |
 | `icon*.png`, `icon.svg` | App icons. |
 | `Cello Drone *.mp3` | Drone recordings, one per pitch class. |
-| `tests/listen.test.mjs` | Automated tests for the pitch tracker and matcher. |
+| `tests/listen.test.mjs` | Tests for the pitch tracker and matcher. |
+| `tests/listen-extra.test.mjs` | Tests for tuning offset and the maqam data table. |
 
 The scripts share globals defined in `index.html` (for example `MAQAMAT`, `noteName`, `ddMaqam`, `render`). Load order in `index.html` matters: `listen.js`, `examples.js`, then `notefinder.js`.
 
@@ -54,7 +55,14 @@ The tests need Node.js 18 or later and no packages. They play no sound: they fee
 node --test tests/
 ```
 
-They read the maqam table and note-spelling code from `index.html`, so they test the app's real data. The current tests check that a steady 440 Hz tone is found within 10 cents, that silence gives no pitch, that note names are right, that the matcher ranks Rast, Hijaz and Saba first for a melody built from each scale, and that match probabilities are sorted and sum to 1.
+They read the maqam table and note-spelling code from `index.html`, so they test the app's real data. They check:
+
+- **Pitch tracking:** a steady 440 Hz tone is found within 10 cents, and silence gives no pitch.
+- **Note names:** `binName` gives the right names, including wrap-around at the octave.
+- **Matching:** a melody built from the Rast, Hijaz, or Saba scale ranks that maqam first.
+- **Tuning:** a melody 30 cents sharp is detected as that offset and still ranks Rast first. A 440 Hz tone reports about 0 cents.
+- **Data:** every maqam spans one octave, every name in `MOST_COMMON` exists in the table, and the matcher returns one candidate per distinct interval pattern.
+- **Probabilities:** match results are sorted and sum to 1.
 
 ## Browser notes
 
@@ -75,7 +83,7 @@ Keep them in step. Also add any new file that must work offline to the `SHELL` l
 
 - The melody identifier gives suggestions, not a definitive answer. Maqamat that share the same notes (such as Rast and Bayati) are separated mainly by the tonic and where the melody rests.
 - Pitch tracking runs in the browser on the main thread. Long recordings take a moment to analyse.
-- The tests cover the pitch tracker and matcher only. The note finder, the drone, the fretboard, and the UI have no automated tests yet.
+- The tests cover the pitch tracker, matcher, and data table only. The note finder, the drone, the fretboard, and the UI have no automated tests yet.
 
 ## Attribution
 
