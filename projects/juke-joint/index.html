@@ -10,9 +10,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
   --bg:#1c0f10; --panel:#2b1816; --panel2:#352019; --line:#57342a;
@@ -456,7 +454,7 @@ function ensureCtx(){
     const AC = window.AudioContext || window.webkitAudioContext;
     A.ctx = new AC({latencyHint:"interactive"});
     const url = URL.createObjectURL(new Blob([WORKLET], {type:"application/javascript"}));
-    await A.ctx.audioWorklet.addModule(url);
+    try{ await A.ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
     build(); apply();
     return A.ctx;
   })();
@@ -835,7 +833,7 @@ const file = (() => {
     const f = $("fileIn").files[0]; if (!f) return;
     $("fileName").textContent = "Loading…";
     const rec = {key:f.name + "|" + f.size, name:f.name, data:await f.arrayBuffer(), added:Date.now()};
-    try{ await idb.put("files", rec); }catch(e){ console.warn("couldn't store file", e); }
+    try{ await idb.put("files", rec); }catch(e){ console.warn("couldn't store file", e); alert("Couldn't keep a copy of this file for next time (" + e.message + "). It will play now, but it won't be remembered."); }
     useFile(rec); $("fileIn").value = "";
   };
   function pos(){ return self.playing ? self.off + (A.ctx.currentTime - self.t0) : self.off; }

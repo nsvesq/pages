@@ -1,6 +1,7 @@
 // Juke Joint service worker: caches the app shell so it opens offline. Bump CACHE when shell files change.
-const CACHE = "jukejoint-v2";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "favicon.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
+const CACHE = "jukejoint-v3";
+const FONT_FILES = ["fonts/font-01.woff2","fonts/font-02.woff2","fonts/font-03.woff2","fonts/font-04.woff2","fonts/font-05.woff2","fonts/font-06.woff2","fonts/font-07.woff2","fonts/font-08.woff2","fonts/font-09.woff2","fonts/font-10.woff2","fonts/font-11.woff2","fonts/font-12.woff2","fonts/font-13.woff2","fonts/font-14.woff2","fonts/font-15.woff2","fonts/font-16.woff2","fonts/font-17.woff2"];
+const SHELL = ["./", "index.html", "manifest.webmanifest", "favicon.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "fonts/fonts.css", ...FONT_FILES];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
