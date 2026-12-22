@@ -23,6 +23,7 @@ It is a static site: plain HTML, CSS and JavaScript with no build step and no de
 | `examples.js` | Curated YouTube examples per maqam and the example player. |
 | `sw.js` | Service worker: network-first app shell with an offline cache. |
 | `manifest.json` | Web app manifest (name, icons, shortcuts). |
+| `fonts/` | Self-hosted copies of the Google Fonts used by the page (Playfair Display, Scheherazade New, Source Sans 3), with `fonts.css` listing them. |
 | `icon*.png`, `icon.svg` | App icons. |
 | `Cello Drone *.mp3` | Drone recordings, one per pitch class. |
 | `tests/harness.mjs` | Runs `index.html`'s script in Node with a DOM stand-in, for the tests. |
@@ -79,10 +80,10 @@ Note the 12 drone MP3s are about 120 MB in total. The drone file test fails if t
 
 The service worker caches the app shell. When you change any cached file, bump both version markers so browsers pick up the new code:
 
-1. `CACHE` in `sw.js` (currently `maqam-explorer-v5`).
-2. The `?v=5` query strings on the `<script>` tags in `index.html`.
+1. `CACHE` in `sw.js` (currently `maqam-explorer-v6`).
+2. The `?v=6` query strings on the `<script>` tags in `index.html`.
 
-Keep them in step. Also add any new file that must work offline to the `SHELL` list in `sw.js`.
+Keep them in step. Also add any new file that must work offline to the `SHELL` list in `sw.js`. The fonts are listed in `FONT_FILES` in `sw.js`; if you change the font set, regenerate that list too.
 
 ## Known limitations
 
