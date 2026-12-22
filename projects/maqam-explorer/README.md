@@ -25,8 +25,11 @@ It is a static site: plain HTML, CSS and JavaScript with no build step and no de
 | `manifest.json` | Web app manifest (name, icons, shortcuts). |
 | `icon*.png`, `icon.svg` | App icons. |
 | `Cello Drone *.mp3` | Drone recordings, one per pitch class. |
+| `tests/harness.mjs` | Runs `index.html`'s script in Node with a DOM stand-in, for the tests. |
 | `tests/listen.test.mjs` | Tests for the pitch tracker and matcher. |
 | `tests/listen-extra.test.mjs` | Tests for tuning offset and the maqam data table. |
+| `tests/notefinder.test.mjs` | Tests for the Note Finder's pitch, naming, cents, and segmentation. |
+| `tests/app.test.mjs` | Tests for note spelling, scale positions, the explorer render, and the drone player. |
 
 The scripts share globals defined in `index.html` (for example `MAQAMAT`, `noteName`, `ddMaqam`, `render`). Load order in `index.html` matters: `listen.js`, `examples.js`, then `notefinder.js`.
 
@@ -49,20 +52,22 @@ The live copy is served from GitHub Pages at `https://nsvesq.github.io/pages/pro
 
 ## Running the tests
 
-The tests need Node.js 18 or later and no packages. They play no sound: they feed synthetic sine tones straight to the pitch tracker and matcher.
+The tests need Node.js 18 or later and no packages. They play no sound and open no browser: the page's script runs in a sandbox with a stand-in for the DOM, and the audio tests feed synthetic sine tones straight to the code.
 
 ```sh
 node --test tests/
 ```
 
-They read the maqam table and note-spelling code from `index.html`, so they test the app's real data. They check:
+The tests read the maqam table, note-spelling code and drone file list from `index.html` and `notefinder.js`, so they test the app's real data. They check:
 
 - **Pitch tracking:** a steady 440 Hz tone is found within 10 cents, and silence gives no pitch.
-- **Note names:** `binName` gives the right names, including wrap-around at the octave.
-- **Matching:** a melody built from the Rast, Hijaz, or Saba scale ranks that maqam first.
-- **Tuning:** a melody 30 cents sharp is detected as that offset and still ranks Rast first. A 440 Hz tone reports about 0 cents.
-- **Data:** every maqam spans one octave, every name in `MOST_COMMON` exists in the table, and the matcher returns one candidate per distinct interval pattern.
-- **Probabilities:** match results are sorted and sum to 1.
+- **Find the maqam:** note names are right; a melody built from the Rast, Hijaz, or Saba scale ranks that maqam first; a melody 30 cents sharp is detected as that offset and still ranks Rast first; probabilities are sorted and sum to 1.
+- **Data:** every maqam spans one octave, every name in `MOST_COMMON` exists, and the matcher returns one candidate per distinct interval pattern.
+- **Note Finder:** a 440 Hz tone is named A4 at about 0 cents; a tone 15 cents sharp reads as about +15 cents; A4 then C5 come out in order; silence and very short blips give no notes; note times are ordered and inside the recording.
+- **Explorer:** note spelling, scale positions, and the 7-degree scale from `buildScale`; every maqam on every root renders without throwing.
+- **Drone:** each of the 12 drone files exists in this folder; playing starts the file for the chosen root and stopping ends it; changing the note switches the file; a root with no file says so.
+
+Note the 12 drone MP3s are about 120 MB in total. The drone file test fails if they are missing from the folder.
 
 ## Browser notes
 
@@ -83,7 +88,8 @@ Keep them in step. Also add any new file that must work offline to the `SHELL` l
 
 - The melody identifier gives suggestions, not a definitive answer. Maqamat that share the same notes (such as Rast and Bayati) are separated mainly by the tonic and where the melody rests.
 - Pitch tracking runs in the browser on the main thread. Long recordings take a moment to analyse.
-- The tests cover the pitch tracker, matcher, and data table only. The note finder, the drone, the fretboard, and the UI have no automated tests yet.
+- The tests do not check how the page looks, real audio output, live microphone or tab capture, the YouTube player, the service worker, or touch behaviour. Those need a real browser and are still manual checks.
+- Quarter-tone naming rounds to the nearest quarter tone, so a note about 30 cents sharp of A4 is labelled as a quarter-tone bin, not as A with +30 cents. The Note Finder test uses 15 cents for this reason.
 
 ## Attribution
 
